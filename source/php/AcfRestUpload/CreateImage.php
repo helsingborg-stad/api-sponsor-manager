@@ -55,8 +55,24 @@ final class CreateImage
         require_once ABSPATH . 'wp-admin/includes/file.php';
         require_once ABSPATH . 'wp-admin/includes/media.php';
         require_once ABSPATH . 'wp-admin/includes/image.php';
-        // Temporary owner metadata identifies this request's uploads before native metadata generation.
-        $result = $this->wpService->mediaHandleSideload($file, 0, null, $postData);
+        // S3 stream wrappers can interpret extensionless upload paths as directories.
+        $tmpName = $this->wpService->wpTempnam($file['name']);
+        if (!$tmpName) {
+            return CreateReceiver::error('storage_failed', 500, 'Could not store the uploaded image.');
+        }
+
+        try {
+            if (!copy($file['tmp_name'], $tmpName)) {
+                return CreateReceiver::error('storage_failed', 500, 'Could not store the uploaded image.');
+            }
+            $file['tmp_name'] = $tmpName;
+            // Temporary owner metadata identifies this request's uploads before native metadata generation.
+            $result = $this->wpService->mediaHandleSideload($file, 0, null, $postData);
+        } finally {
+            if (file_exists($tmpName)) {
+                unlink($tmpName);
+            }
+        }
         if ($result instanceof WP_Error || $result <= 0) {
             return CreateReceiver::error('storage_failed', 500, 'Could not store the uploaded image.');
         }
