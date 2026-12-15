@@ -13,12 +13,28 @@ use ApiSponsorManager\Helper\CronScheduler\CronEventInterface;
 use ApiSponsorManager\Helper\CronScheduler\CronSchedulerInterface;
 use ApiSponsorManager\Helper\HooksRegistrar\Hookable;
 use ApiSponsorManager\Helper\NotificationServices\NotificationService;
+use Brain\Monkey\Functions;
 use Mockery;
 use PluginTestCase\PluginTestCase;
+use WpService\Implementations\NativeWpService;
 use WpService\WpService;
+use WpUtilService\WpUtilService;
 
 class AppTest extends PluginTestCase
 {
+    public function testConstructorAcceptsNativeWpService(): void
+    {
+        Functions\when('add_action')->justReturn(true);
+        Functions\when('add_filter')->justReturn(true);
+        $wp = new NativeWpService();
+        $scheduler = new AppSchedulerRecorder();
+
+        new WpUtilService($wp);
+        new App($wp, Mockery::mock(AcfService::class), Mockery::mock(NotificationService::class), $scheduler);
+
+        static::assertCount(2, $scheduler->events);
+    }
+
     private function makeApp(AppSchedulerRecorder $scheduler, ?callable $configure = null): App
     {
         // WpService method defaults refer to WordPress result-format constants.

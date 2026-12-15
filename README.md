@@ -143,8 +143,8 @@ polyfills, and the plugin's ACF import helper.
 
 The pre-merge workflow (`.github/workflows/pre-merge-test.yaml`) uses PHP 8.3,
 installs dependencies from the committed `composer.lock`, and runs
-`composer test` (the standalone unit suite). The committed dependencies require
-PHP 8.2 or newer, so PHP 7.4 cannot install them from the lockfile.
+`composer test` (the standalone unit suite). The package requires PHP 8.2 or
+newer and WPService 3. The current WPService release supports PHP 8.2–8.5.
 
 ### Standalone tests
 
