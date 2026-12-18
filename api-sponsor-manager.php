@@ -4,7 +4,7 @@
  * Plugin Name:       API Sponsor Manager
  * Plugin URI:        https://github.com/helsingborg-stad/api-sponsor-manager
  * Description:       Manages looking for sponsor listnings.
- * Version:           2.0.0
+ * Version:           2.0.1
  * Author:            Nikolas Ramsted
  * Author URI:        https://github.com/helsingborg-stad
  * License:           MIT
