@@ -9,6 +9,11 @@ use WpService\Contracts\WpMail;
 
 class WordPressNotificationService implements NotificationService
 {
+    /**
+     * Message templates are authored in an ACF WYSIWYG field, so the body is HTML.
+     */
+    private const HEADERS = ['Content-Type: text/html; charset=UTF-8'];
+
     public array $recipientEmails = [];
     private string $subject;
     private string $message;
@@ -38,7 +43,7 @@ class WordPressNotificationService implements NotificationService
     public function send(): void
     {
         if (!empty($this->recipientEmails)) {
-            $this->wpService->wpMail($this->recipientEmails, $this->subject, $this->message);
+            $this->wpService->wpMail($this->recipientEmails, $this->subject, $this->message, self::HEADERS);
         }
     }
 }
